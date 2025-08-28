@@ -1,0 +1,7 @@
+name: template-async-agent-service
+channels:
+  - defaults
+  - conda-forge
+  - pytorch
+dependencies:
+  - python==3.13.*
