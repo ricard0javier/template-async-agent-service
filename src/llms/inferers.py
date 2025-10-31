@@ -14,4 +14,4 @@ def infer(query: str, context: list[str], model: str = "claude-sonnet-4-5") -> s
             {"role": "assistant", "content": context.strip()},
         ],
     )
-    return message.content
+    return (message.content, message.usage.input_tokens, message.usage.output_tokens)

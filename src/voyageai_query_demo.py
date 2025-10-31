@@ -19,10 +19,10 @@ field_to_index = "embedding"
 
 # embed query
 instruction = "Act as a legal expert, and find the clauses that are most similar to the following clause: \n\n"
-clause2 = """
+clause = """
 Cats are not allowed in the office.
 """
-clause = """
+clause2 = """
 11.4.4 Each Party shall comply with all applicable Trade Controls related to its activities under this 
 Supplier Agreement or any Purchase Agreement. Neither Party shall be required to undertake any activity 
 that would breach, or result in sanctions or penalties under, such Trade Controls. Each Party shall promptly notify the other if it becomes aware of any obligation to engage in such prohibited activities.
@@ -50,26 +50,31 @@ relevant_documents = mongodb_client.aggregate(
                 "text": 1,
                 "score": {"$meta": "vectorSearchScore"},
                 "category": 1,
-                "parent_folder": 1,
             }
         },
     ],
 )
 print(f"Number of relevant documents: {len(relevant_documents)}")
 
-reranked_documents = rerank(query, [doc["text"] for doc in relevant_documents], top_k=3)
-
+(reranked_documents, reranking_tokens_used, reranking_cost_of_reranking) = rerank(
+    query, [doc["text"] for doc in relevant_documents], top_k=3
+)
 
 print(f"Number of reranked documents: {len(reranked_documents)}")
 for r in reranked_documents:
+    print(f"Index: {relevant_documents[r.index]['_id']}")
     print(f"Document: {r.document}")
+    print(f"Category: {relevant_documents[r.index]['category']}")
     print(f"Relevance Score: {r.relevance_score}")
     print()
 
 
 # Query LLM with reranked documents
 # https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/be-clear-and-direct
-relevant_clauses = "\nClause: ".join([doc.document for doc in reranked_documents])
+relevant_clauses = "\n".join(
+    f"Category: {relevant_documents[doc.index]['category']}, Clause:{doc.document}"
+    for doc in reranked_documents
+)
 llm_query = f"""
 Act as an expert agent that responds in JSON format and is a legal expert.
 Given the input clause <clause>, identify which of the context clauses <context_clauses> is most similar to the input clause.
@@ -98,22 +103,40 @@ Rules:
 llm_context = """
 [{
     "clause": "The clause that is most similar to the input",
+    "category": "The category of the clause",
     "is_similar": true,
     "similarity_level": "High"
 },
 {
     "clause": "The clause that is most similar to the input",
+    "category": "The category of the clause",
     "is_similar": false,
     "similarity_level": "None"
 },
 {
     "clause": "The clause that is most similar to the input",
+    "category": "The category of the clause",
     "is_similar": true,
     "similarity_level": "Medium"
 }
 ]
 """
 
+(llm_response, input_tokens, output_tokens) = infer(
+    llm_query, llm_context, model="claude-sonnet-4-5"
+)
+cost_of_llm = (input_tokens * (3 / 1000000)) + (output_tokens * (15 / 1000000))
+print("-" * 100)
+if len(llm_response) > 0:
+    print(f"LLM Response: {llm_response[0].text}")
+else:
+    print("No LLM response")
 
-llm_response = infer(llm_query, llm_context, model="claude-sonnet-4-5")
-print(f"LLM Response: {llm_response[0].text}")
+print(f"Total reranking tokens: {reranking_tokens_used}")
+print(f"Cost of reranking: {reranking_cost_of_reranking:.5f} USD")
+
+print(f"Total LLM tokens: {input_tokens + output_tokens}")
+print(f"Cost of LLM: {cost_of_llm:.5f} USD")
+
+print("-" * 100)
+print(f"Total Cost: {reranking_cost_of_reranking + cost_of_llm:.5f} USD")
