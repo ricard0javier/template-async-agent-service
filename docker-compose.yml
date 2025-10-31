@@ -31,8 +31,9 @@ services:
       - mongodb_atlas
       - redpanda
 
+  # https://hub.docker.com/r/mongodb/mongodb-atlas-local
   mongodb_atlas:
-    image: mongodb/mongodb-atlas-local:8.0.9-20250827T111310Z
+    image: mongodb/mongodb-atlas-local:8.0.11
     restart: unless-stopped
     volumes:
       - mongodb_atlas_data:/data/db
