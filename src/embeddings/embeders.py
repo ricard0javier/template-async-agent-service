@@ -71,4 +71,4 @@ def embed(
     print(
         f"Number of contextualized chunk embeddings: {len(contextualized_chunk_embds)}"
     )
-    return contextualized_chunk_embds
+    return (contextualized_chunk_embds, embds_obj.total_tokens, cost_of_embedding)

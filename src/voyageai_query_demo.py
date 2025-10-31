@@ -19,8 +19,13 @@ field_to_index = "embedding"
 
 # embed query
 instruction = "Act as a legal expert, and find the clauses that are most similar to the following clause: \n\n"
-clause = """
+clause2 = """
 Cats are not allowed in the office.
+"""
+clause = """
+11.4.4 Each Party shall comply with all applicable Trade Controls related to its activities under this 
+Supplier Agreement or any Purchase Agreement. Neither Party shall be required to undertake any activity 
+that would breach, or result in sanctions or penalties under, such Trade Controls. Each Party shall promptly notify the other if it becomes aware of any obligation to engage in such prohibited activities.
 """
 query = instruction + clause
 queryVector = embed([query], num_dimensions=num_dimensions, input_type="query")
@@ -36,7 +41,7 @@ relevant_documents = mongodb_client.aggregate(
                 "limit": 5,
                 "numCandidates": 100,
                 "path": field_to_index,
-                "queryVector": queryVector[0],
+                "queryVector": queryVector[0][0],
             }
         },
         {
@@ -44,6 +49,8 @@ relevant_documents = mongodb_client.aggregate(
                 "doc_name": 1,
                 "text": 1,
                 "score": {"$meta": "vectorSearchScore"},
+                "category": 1,
+                "parent_folder": 1,
             }
         },
     ],
