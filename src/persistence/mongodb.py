@@ -6,31 +6,31 @@ error handling, and common database operations.
 """
 
 import logging
-from typing import Any, Dict, List, Optional, Union
 from contextlib import contextmanager
+from typing import Any, Dict, List, Optional, Union
 
+from bson import ObjectId
 from pymongo import MongoClient
 from pymongo.collection import Collection
 from pymongo.database import Database
 from pymongo.errors import (
-    ConnectionFailure,
-    ServerSelectionTimeoutError,
-    DuplicateKeyError,
     BulkWriteError,
+    ConnectionFailure,
+    DuplicateKeyError,
+    ServerSelectionTimeoutError,
 )
-from bson import ObjectId
-from bson.errors import InvalidId
+from pymongo.operations import SearchIndexModel
 
-from ..config import (
-    MONGODB_URI,
+from config import (
+    MONGODB_CONNECT_TIMEOUT_MS,
     MONGODB_DATABASE,
+    MONGODB_MAX_IDLE_TIME_MS,
     MONGODB_MAX_POOL_SIZE,
     MONGODB_MIN_POOL_SIZE,
-    MONGODB_MAX_IDLE_TIME_MS,
-    MONGODB_CONNECT_TIMEOUT_MS,
-    MONGODB_SERVER_SELECTION_TIMEOUT_MS,
-    MONGODB_RETRY_WRITES,
     MONGODB_RETRY_READS,
+    MONGODB_RETRY_WRITES,
+    MONGODB_SERVER_SELECTION_TIMEOUT_MS,
+    MONGODB_URI,
 )
 
 # Set up logging
@@ -130,6 +130,15 @@ class MongoDBClient:
             MongoDB collection object
         """
         return self.database[collection_name]
+
+    def create_collection(self, collection_name: str) -> None:
+        """
+        Create a collection in the database.
+
+        Args:
+            collection_name: Name of the collection
+        """
+        self.database.create_collection(collection_name)
 
     # CRUD Operations
 
@@ -477,6 +486,54 @@ class MongoDBClient:
     def __exit__(self, exc_type, exc_val, exc_tb):
         """Context manager exit."""
         self.disconnect()
+
+    def create_vector_index(
+        self,
+        index_name: str,
+        collection_name: str,
+        field_to_index: str,
+        num_dimensions: int = 1536,
+        similarity: str = "cosine",
+    ) -> Optional[ObjectId]:
+        """
+        Creates a vector index on a collection.
+
+        Args:
+            index_name: Name of the index
+            collection_name: Name of the collection
+            field_to_index: Field to index
+            num_dimensions: Number of dimensions of the vector
+            similarity: Similarity metric to use
+        Returns:
+            None
+        """
+        try:
+            collection = self.get_collection(collection_name)
+
+            if collection.index_information().get(index_name):
+                logger.info(f"Vector index already exists: {index_name}")
+                return
+
+            search_index_model = SearchIndexModel(
+                definition={
+                    "fields": [
+                        {
+                            "type": "vector",
+                            "numDimensions": num_dimensions,
+                            "path": field_to_index,
+                            "similarity": similarity,
+                        },
+                    ]
+                },
+                name=index_name,
+                type="vectorSearch",
+            )
+
+            collection.create_search_index(model=search_index_model)
+            logger.info(f"Created vector index: {index_name}")
+        except Exception as e:
+            logger.error(f"Error creating vector index: {e}")
+            raise
 
 
 # Global client instance for simple usage
