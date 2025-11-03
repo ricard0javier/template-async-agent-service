@@ -19,11 +19,11 @@ field_to_index = "embedding"
 
 # embed query
 instruction = "Act as a legal expert, and find the clauses that are most similar to the following clause: \n\n"
-clause = """
+clause2 = """
 Cats are not allowed in the office.
 """
-clause2 = """
-11.4.4 Each Party shall comply with all applicable Trade Controls related to its activities under this 
+clause = """
+Each Party shall comply with all applicable Trade Controls related to its activities under this 
 Supplier Agreement or any Purchase Agreement. Neither Party shall be required to undertake any activity 
 that would breach, or result in sanctions or penalties under, such Trade Controls. Each Party shall promptly notify the other if it becomes aware of any obligation to engage in such prohibited activities.
 """
@@ -38,8 +38,8 @@ relevant_documents = mongodb_client.aggregate(
         {
             "$vectorSearch": {
                 "index": index_name,
-                "limit": 5,
-                "numCandidates": 100,
+                "limit": 10,
+                "numCandidates": 200,
                 "path": field_to_index,
                 "queryVector": queryVector[0][0],
             }
@@ -96,6 +96,7 @@ Rules:
 - Do not wrap the JSON array of objects in ```json...``` wrappers.
 - Every JSON object in the array should have the following fields:
     - "clause": "The clause that is most similar to the input"
+    - "category": "The category of the clause"
     - "is_similar": "True if the input is contained in the clause, False otherwise"
     - "similarity_level": "High if the input is contained in the clause, Medium if the input is partially contained in the clause, Low if the input is not contained in the clause, or None if the input is not a clause"
 """

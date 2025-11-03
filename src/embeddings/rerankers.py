@@ -12,5 +12,9 @@ def rerank(query: str, documents: list[str], top_k: int = 3) -> list[str]:
         f"{len(documents)} documents provided, {len(reranking.results)} documents reranked"
     )
     print(f"Tokens consumed: {reranking.total_tokens}")
-    print(f"Cost of reranking: {reranking.total_tokens * 0.00005:.5f} USD")
-    return (reranking.results, reranking.total_tokens, reranking.total_tokens * 0.00005)
+    print(f"Cost of reranking: {reranking.total_tokens * (0.005 / 1000000)} USD")
+    return (
+        reranking.results,
+        reranking.total_tokens,
+        reranking.total_tokens * (0.005 / 1000000),
+    )
