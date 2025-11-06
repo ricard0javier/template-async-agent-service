@@ -19,7 +19,7 @@ MONGODB_MIN_POOL_SIZE = int(os.getenv("MONGODB_MIN_POOL_SIZE", "10"))
 MONGODB_MAX_IDLE_TIME_MS = int(os.getenv("MONGODB_MAX_IDLE_TIME_MS", "30000"))
 MONGODB_CONNECT_TIMEOUT_MS = int(os.getenv("MONGODB_CONNECT_TIMEOUT_MS", "10000"))
 MONGODB_SERVER_SELECTION_TIMEOUT_MS = int(
-    os.getenv("MONGODB_SERVER_SELECTION_TIMEOUT_MS", "5000")
+    os.getenv("MONGODB_SERVER_SELECTION_TIMEOUT_MS", "15000")
 )
 MONGODB_COLLECTION_EVENT_STORE = os.getenv(
     "MONGODB_COLLECTION_EVENT_STORE", "event_store"
@@ -37,9 +37,7 @@ OPENAI_MODEL_NAME = os.getenv("OPENAI_MODEL_NAME", "openai:gpt-5-chat-latest")
 KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:19092")
 KAFKA_AUTO_OFFSET_RESET = os.getenv("KAFKA_AUTO_OFFSET_RESET", "earliest")
 KAFKA_BLOCKING_RUN = os.getenv("KAFKA_BLOCKING_RUN", "true").lower() == "true"
-KAFKA_CONSUMER_GROUP = os.getenv(
-    "KAFKA_CONSUMER_GROUP", "demo-message-received-group"
-)
+KAFKA_CONSUMER_GROUP = os.getenv("KAFKA_CONSUMER_GROUP", "demo-message-received-group")
 KAFKA_CONSUMER_MESSAGE = os.getenv("KAFKA_CONSUMER_MESSAGE", "demo.message.received")
 KAFKA_CONSUMER_DLQ_TOPIC = os.getenv(
     "KAFKA_CONSUMER_DLQ_TOPIC", "demo.message.received-dlq"

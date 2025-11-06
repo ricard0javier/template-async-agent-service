@@ -60,12 +60,20 @@ print(f"Number of relevant documents: {len(relevant_documents)}")
     query, [doc["text"] for doc in relevant_documents], top_k=3
 )
 
-print(f"Number of reranked documents: {len(reranked_documents)}")
-for r in reranked_documents:
-    print(f"Index: {relevant_documents[r.index]['_id']}")
-    print(f"Document: {r.document}")
-    print(f"Category: {relevant_documents[r.index]['category']}")
-    print(f"Relevance Score: {r.relevance_score}")
+# Create a new list of documents with the reranked documents and with the original properties in the relevant_documents list
+reranked_full_documents = [
+    {**relevant_documents[r.index], **{"relevance_score": r.relevance_score}}
+    for r in reranked_documents
+]
+
+print(f"Number of reranked documents: {len(reranked_full_documents)}")
+for r in reranked_full_documents:
+    print(f"ID: {r['_id']}")
+    print(f"Doc Name: {r['doc_name']}")
+    print(f"Document: {r['text']}")
+    print(f"Category: {r['category']}")
+    print(f"Score: {r['score']}")
+    print(f"Relevance Score: {r['relevance_score']}")
     print()
 
 

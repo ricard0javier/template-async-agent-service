@@ -1,7 +1,7 @@
 from langgraph.checkpoint.mongodb import MongoDBSaver
 from langgraph.store.mongodb import MongoDBStore
 
-from src.persistence.mongodb import get_client
+from persistence.mongodb import get_client
 
 
 def get_mongodb_saver(collection_name: str, db_name: str):
